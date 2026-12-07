@@ -4,21 +4,15 @@ import (
 	"testing"
 
 	"github.com/Clarilab/gocloaksession"
+	"github.com/Clarilab/gocloaksession/internal/testkeycloak"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-)
-
-const (
-	gocloakHostname     = "http://localhost:8080"
-	gocloakRealm        = "gocloak"
-	gocloakClientID     = "gocloak"
-	gocloakClientSecret = "gocloak-secret"
 )
 
 func initializeSession(tb testing.TB) gocloaksession.GoCloakSession {
 	tb.Helper()
 
-	session, err := gocloaksession.NewSession(gocloakClientID, gocloakClientSecret, gocloakRealm, gocloakHostname)
+	session, err := gocloaksession.NewSession(testkeycloak.ClientID, testkeycloak.ClientSecret, testkeycloak.Realm, testkeycloak.Hostname)
 	if err != nil {
 		tb.Log(err)
 		tb.FailNow()
@@ -70,12 +64,14 @@ func Test_Integration_GetKeycloakAuthToken_Refresh(t *testing.T) {
 	require.NotEmpty(t, oldToken.AccessToken, "Token is not set")
 	require.NotEmpty(t, oldToken.RefreshToken, "Token is not set")
 
-	oldToken.AccessToken = ""
+	oldAccessToken := oldToken.AccessToken
+	oldToken.AccessToken = "" // invalidates the session's token, forcing a refresh
 
 	newToken, err := session.GetKeycloakAuthToken()
 	require.NoError(t, err, "failed to retrieve token")
 
-	assert.NotEqual(t, oldToken.AccessToken, newToken.AccessToken, "No new AccessToken given")
+	assert.NotEmpty(t, newToken.AccessToken, "No new AccessToken given")
+	assert.NotEqual(t, oldAccessToken, newToken.AccessToken, "AccessToken was not renewed")
 }
 
 func Test_Integration_refreshToken(t *testing.T) {

@@ -8,11 +8,28 @@ This client uses: [gocloak](https://github.com/Nerzal/gocloak) and [resty](https
 go get github.com/Clarilab/gocloaksession
 ```
 
-## Importing
+## Choosing a gocloak version
+
+Pick the package that matches the gocloak major version you use. All packages
+offer the same API; they differ only in the gocloak types (`*gocloak.JWT`,
+`*gocloak.GoCloak`) they expose.
+
+| gocloak | Import path                                     |
+|---------|-------------------------------------------------|
+| v13     | `github.com/Clarilab/gocloaksession`            |
+| v14     | `github.com/Clarilab/gocloaksession/gocloakv14` |
+| v15     | `github.com/Clarilab/gocloaksession/gocloakv15` |
 
 ```go
-import "github.com/Clarilab/gocloaksession"
+import (
+	"github.com/Nerzal/gocloak/v15"
+	gocloaksession "github.com/Clarilab/gocloaksession/gocloakv15"
+)
 ```
+
+Only the package you import is compiled into your binary. All gocloak versions
+are still required by this module's `go.mod`, so they appear in your module
+graph and `go.sum`.
 
 ## Features
 

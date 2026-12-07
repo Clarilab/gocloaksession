@@ -1,3 +1,5 @@
+// Package gocloaksession provides GoCloakSession for github.com/Nerzal/gocloak/v13.
+// Use the gocloakv14 or gocloakv15 sub-packages for newer gocloak versions.
 package gocloaksession
 
 import (
@@ -32,5 +34,7 @@ type GoCloakSession interface {
 	ForceAuthenticate() error
 
 	// ForceRefresh refreshes the token, even if the current token is still valid.
+	// If refreshing is disabled (SetSkipRefreshToken, WithClientAssertionFile),
+	// it re-authenticates instead.
 	ForceRefresh() error
 }
