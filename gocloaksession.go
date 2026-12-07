@@ -1,5 +1,8 @@
 // Package gocloaksession provides GoCloakSession for github.com/Nerzal/gocloak/v13.
-// Use the gocloakv14 or gocloakv15 sub-packages for newer gocloak versions.
+//
+// Deprecated: gocloak v13 is outdated. Use
+// github.com/Clarilab/gocloaksession/gocloakv15 with github.com/Nerzal/gocloak/v15
+// instead; it offers the same API.
 package gocloaksession
 
 import (

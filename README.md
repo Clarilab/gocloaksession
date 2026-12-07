@@ -14,11 +14,17 @@ Pick the package that matches the gocloak major version you use. All packages
 offer the same API; they differ only in the gocloak types (`*gocloak.JWT`,
 `*gocloak.GoCloak`) they expose.
 
-| gocloak | Import path                                     |
-|---------|-------------------------------------------------|
-| v13     | `github.com/Clarilab/gocloaksession`            |
-| v14     | `github.com/Clarilab/gocloaksession/gocloakv14` |
-| v15     | `github.com/Clarilab/gocloaksession/gocloakv15` |
+| gocloak | Import path                                     | Status         |
+|---------|-------------------------------------------------|----------------|
+| v15     | `github.com/Clarilab/gocloaksession/gocloakv15` | **Recommended** |
+| v14     | `github.com/Clarilab/gocloaksession/gocloakv14` | Deprecated     |
+| v13     | `github.com/Clarilab/gocloaksession`            | Deprecated     |
+
+The v13 and v14 packages are deprecated. Use `gocloakv15` with gocloak v15 for
+new code. For this library, migrating only means changing the import paths,
+since its API is the same in all packages. Code that calls gocloak directly
+(e.g. via `GetGoCloakInstance`) may need changes for gocloak's own breaking
+changes, such as the `TokenOptions` fields becoming plain strings in v15.
 
 ```go
 import (
