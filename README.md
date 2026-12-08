@@ -1,5 +1,9 @@
 # gocloaksession
 
+> **Deprecated:** the root package `gocloaksession` is tied to gocloak v13.
+> Use [`kcsession`](#without-gocloak-kcsession) instead; it offers the same
+> functionality without depending on gocloak. See the migration table below.
+
 This client uses: [gocloak](https://github.com/Nerzal/gocloak) and [resty](https://github.com/go-resty/resty)
 
 ## Installation
@@ -63,6 +67,50 @@ In case you need the GoCloak instance to execute your own commands.
 ```go
 gocloakInstance := session.GetGoCloakInstance()
 ```
+
+## Without gocloak: `kcsession`
+
+The `kcsession` package offers the same functionality without depending on
+gocloak. It calls the Keycloak token endpoint directly, so it can be used next
+to any gocloak major version.
+
+```go
+import "github.com/Clarilab/gocloaksession/kcsession"
+
+session, err := kcsession.New(clientID, clientSecret, realm, uri,
+	kcsession.WithScopes("openid"),
+)
+
+token, err := session.GetToken(ctx) // kcsession.Token has the same fields as gocloak.JWT
+
+restyClient.OnBeforeRequest(session.AddAuthTokenToRequest)
+grpc.NewClient(target, grpc.WithUnaryInterceptor(session.GRPCUnaryAuthenticate()))
+```
+
+A runnable example is in [`examples/kcsession`](examples/kcsession/main.go)
+(`go run ./examples/kcsession` with the docker Keycloak running).
+
+Migrating from `gocloaksession`:
+
+| gocloaksession                     | kcsession                              |
+|------------------------------------|----------------------------------------|
+| `NewSession(...)`                  | `New(...)`, returns `*Session`         |
+| `GetKeycloakAuthToken()`           | `GetToken(ctx)`, returns `Token` value |
+| `ForceAuthenticate()`, `ForceRefresh()` | same, with a `ctx` parameter      |
+| `RequestSkipperCallOption`         | `WithRequestSkipper`                   |
+| `PrematureRefreshThresholdOption`  | `WithPrematureRefreshThreshold`        |
+| `SetSkipRefreshToken`              | `WithSkipRefreshToken`                 |
+| `WithScopes`, `WithClientAssertionFile` | same                              |
+| `WithWildFlySupport(uri)`          | pass the URI including `/auth`         |
+| `SetGocloak`                       | `WithHTTPClient` for transport settings |
+| `GetGoCloakInstance()`             | create your own gocloak client and pass it `token.AccessToken` |
+
+**Handling 401 responses:** `kcsession` decides whether the cached token is
+still valid from its expiry time only. Unlike `gocloaksession`, it does not
+verify the signature against the realm keys on every call. If a resource
+server rejects the token with 401 (e.g. after the realm signing key was
+rotated or the session was revoked), call `session.ForceAuthenticate(ctx)`
+and retry the request once.
 
 ## Developing & Testing
 

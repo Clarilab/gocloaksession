@@ -1,3 +1,8 @@
+// Package gocloaksession provides GoCloakSession for github.com/Nerzal/gocloak/v13.
+//
+// Deprecated: this package is tied to gocloak v13. Use
+// github.com/Clarilab/gocloaksession/kcsession instead; it offers the same
+// functionality without depending on gocloak.
 package gocloaksession
 
 import (
